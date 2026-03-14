@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noted. — Todo List</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Lora (serif body) + Caveat (handwritten display) -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ░░ PAPER CARD ░░ -->
+  <main class="notebook">
+
+    <!-- Header -->
+    <header class="nb-header">
+      <div class="nb-logo">
+        <span class="nb-icon">✎</span>
+        <h1 class="nb-title">Noted.</h1>
+      </div>
+      <p class="nb-date" id="todayDate"></p>
+    </header>
+
+    <!-- Stats bar -->
+    <div class="nb-stats">
+      <span id="statTotal">0 tasks</span>
+      <span class="stat-sep">·</span>
+      <span id="statDone">0 done</span>
+      <span class="stat-sep">·</span>
+      <span id="statLeft">0 left</span>
+    </div>
+
+    <!-- Add task form -->
+    <form class="nb-form" id="taskForm" autocomplete="off">
+      <input
+        type="text"
+        id="taskInput"
+        class="nb-input"
+        placeholder="Write something to do…"
+        maxlength="120"
+        aria-label="New task"
+      />
+      <button type="submit" class="nb-add-btn" aria-label="Add task">
+        <span>+</span>
+      </button>
+    </form>
+
+    <!-- Filter tabs -->
+    <div class="nb-filters" role="tablist" aria-label="Filter tasks">
+      <button class="filter-btn active" data-filter="all"   role="tab">All</button>
+      <button class="filter-btn"        data-filter="active" role="tab">Active</button>
+      <button class="filter-btn"        data-filter="done"  role="tab">Done</button>
+    </div>
+
+    <!-- Ruled task list -->
+    <ul class="nb-list" id="taskList" aria-live="polite" aria-label="Task list">
+      <!-- Tasks injected by JS -->
+    </ul>
+
+    <!-- Empty state -->
+    <div class="nb-empty" id="emptyState" hidden>
+      <span class="empty-icon">☁</span>
+      <p>Nothing here yet.<br/>Add your first task above.</p>
+    </div>
+
+    <!-- Footer actions -->
+    <footer class="nb-footer">
+      <button class="clear-btn" id="clearDone">Clear completed</button>
+    </footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

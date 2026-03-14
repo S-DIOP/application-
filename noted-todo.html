@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noted. — Todo List</title>
+  <style>
+/* =============================================
+   NOTED. — style.css
+   Handcrafted notebook / paper aesthetic.
+   Warm cream tones, ink typography, ruled lines.
+   ============================================= */
+
+/* ── 1. CUSTOM PROPERTIES ── */
+:root {
+  --paper:        #f7f3eb;
+  --paper-dark:   #ede8dc;
+  --paper-ruled:  #ddd8cc;
+  --ink:          #2b2520;
+  --ink-mid:      #6b5f55;
+  --ink-faint:    #b0a89e;
+  --red-pen:      #c0392b;
+  --green-pen:    #2e7d52;
+  --blue-pen:     #2a5f8f;
+  --accent:       #c0392b;   /* red pen — primary actions */
+  --shadow-warm:  rgba(80, 50, 20, 0.12);
+
+  --font-hand: 'Caveat', cursive;
+  --font-body: 'Lora', Georgia, serif;
+
+  --radius:   4px;
+  --t:        0.22s ease;
+  --t-slow:   0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── 2. RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  min-height: 100%;
+  background: #d9d2c7;          /* aged desk surface */
+  /* subtle linen texture via repeating gradient */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(255,255,255,0.03) 3px,
+      rgba(255,255,255,0.03) 4px
+    );
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(2rem, 6vw, 4rem) 1rem 4rem;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 3. NOTEBOOK CARD ── */
+.notebook {
+  width: 100%;
+  max-width: 540px;
+  background: var(--paper);
+  border-radius: 2px;
+  /* Stack of papers effect */
+  box-shadow:
+    0 1px 0 1px #ede5d5,
+    0 2px 0 2px #e5dccb,
+    0 3px 0 3px #d9d0be,
+    0 6px 24px var(--shadow-warm),
+    0 24px 60px rgba(0,0,0,0.15);
+  position: relative;
+  /* Red left margin line */
+  border-left: 3px solid rgba(192, 57, 43, 0.25);
+  padding-bottom: 1.5rem;
+  /* Page load fade-in */
+  animation: pageLoad 0.6s ease both;
+}
+
+/* Spiral binding dots on top */
+.notebook::before {
+  content: '⦿  ⦿  ⦿  ⦿  ⦿  ⦿  ⦿  ⦿  ⦿  ⦿';
+  position: absolute;
+  top: -1.4rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.5em;
+  color: #a09080;
+  pointer-events: none;
+}
+
+/* ── 4. HEADER ── */
+.nb-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 1.6rem 1.5rem 0.6rem 1.8rem;
+  border-bottom: 2px solid var(--red-pen);
+  margin-bottom: 0;
+}
+
+.nb-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nb-icon {
+  font-size: 1.8rem;
+  color: var(--red-pen);
+  line-height: 1;
+}
+
+.nb-title {
+  font-family: var(--font-hand);
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.nb-date {
+  font-family: var(--font-hand);
+  font-size: 0.85rem;
+  color: var(--ink-mid);
+  font-weight: 400;
+  text-align: right;
+  line-height: 1.4;
+}
+
+/* ── 5. STATS BAR ── */
+.nb-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.8rem;
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  color: var(--ink-mid);
+  border-bottom: 1px solid var(--paper-ruled);
+  background: linear-gradient(to bottom, var(--paper-dark), var(--paper));
+}
+
+.stat-sep { color: var(--paper-ruled); }
+
+/* ── 6. FORM ── */
+.nb-form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.2rem 1rem 1.8rem;
+  /* Ruled line under form */
+  border-bottom: 1px solid var(--paper-ruled);
+  /* Blue horizontal guide lines */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    var(--paper-ruled) 27px,
+    var(--paper-ruled) 28px
+  );
+  background-position: 0 8px;
+}
+
+.nb-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  color: var(--ink);
+  caret-color: var(--red-pen);
+  padding: 0.3rem 0;
+  line-height: 1.4;
+}
+
+.nb-input::placeholder { color: var(--ink-faint); }
+
+/* Add button */
+.nb-add-btn {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--red-pen);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform var(--t), background var(--t), box-shadow var(--t);
+  box-shadow: 0 2px 6px rgba(192,57,43,0.35);
+}
+
+.nb-add-btn:hover  { background: #a93226; transform: scale(1.1); box-shadow: 0 4px 12px rgba(192,57,43,0.4); }
+.nb-add-btn:active { transform: scale(0.95); }
+
+/* ── 7. FILTER TABS ── */
+.nb-filters {
+  display: flex;
+  gap: 0;
+  padding: 0.5rem 1.8rem;
+  border-bottom: 1px solid var(--paper-ruled);
+}
+
+.filter-btn {
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  color: var(--ink-mid);
+  padding: 0.2rem 0.8rem;
+  border-radius: 20px;
+  transition: background var(--t), color var(--t);
+  position: relative;
+}
+
+.filter-btn:hover { color: var(--ink); background: var(--paper-dark); }
+
+.filter-btn.active {
+  color: var(--red-pen);
+  font-weight: 600;
+}
+
+/* Underline dot for active tab */
+.filter-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--red-pen);
+}
+
+/* ── 8. TASK LIST ── */
+.nb-list {
+  list-style: none;
+  padding: 0;
+  /* Blue ruled lines across the list area */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 47px,
+    var(--paper-ruled) 47px,
+    var(--paper-ruled) 48px
+  );
+  background-position: 0 0;
+  min-height: 6px;
+}
+
+/* ── 9. TASK ITEM ── */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.2rem 0.75rem 1.8rem;
+  min-height: 48px;
+  border-bottom: 1px solid transparent;   /* ruled bg handles visible lines */
+  position: relative;
+  /* Slide in from left on creation */
+  animation: slideIn 0.3s var(--t-slow) both;
+  transition: background var(--t), opacity var(--t);
+}
+
+.task-item:hover { background: rgba(0,0,0,0.025); }
+
+/* ── 10. CUSTOM CHECKBOX ── */
+.task-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1.5px solid var(--ink-faint);
+  border-radius: 3px;
+  flex-shrink: 0;
+  cursor: pointer;
+  position: relative;
+  transition: border-color var(--t), background var(--t);
+  margin-top: 1px;
+}
+
+.task-checkbox:hover { border-color: var(--green-pen); }
+
+/* Checkmark drawn as a hand-tick */
+.task-checkbox:checked {
+  background: var(--green-pen);
+  border-color: var(--green-pen);
+}
+
+.task-checkbox:checked::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: var(--font-hand);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── 11. TASK TEXT ── */
+.task-label {
+  flex: 1;
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  color: var(--ink);
+  line-height: 1.35;
+  cursor: pointer;
+  transition: color var(--t);
+  word-break: break-word;
+}
+
+/* Completed state: ink strike-through */
+.task-item.done .task-label {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--red-pen);
+  text-decoration-thickness: 1.5px;
+}
+
+/* ── 12. DELETE BUTTON ── */
+.task-delete {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  color: var(--ink-faint);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity var(--t), background var(--t), color var(--t), transform var(--t);
+}
+
+.task-item:hover .task-delete { opacity: 1; }
+
+.task-delete:hover {
+  background: var(--red-pen);
+  color: #fff;
+  transform: scale(1.15);
+  opacity: 1;
+}
+
+/* Always visible on touch devices (no hover) */
+@media (hover: none) {
+  .task-delete { opacity: 0.4; }
+}
+
+/* ── 13. EMPTY STATE ── */
+.nb-empty {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  color: var(--ink-faint);
+}
+
+.empty-icon {
+  display: block;
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+  opacity: 0.5;
+}
+
+.nb-empty p {
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+/* ── 14. FOOTER ── */
+.nb-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.8rem 1.5rem 0;
+}
+
+.clear-btn {
+  font-family: var(--font-hand);
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  padding: 0.25rem 0.6rem;
+  border-radius: 3px;
+  transition: color var(--t), background var(--t);
+}
+
+.clear-btn:hover { color: var(--red-pen); background: rgba(192,57,43,0.07); }
+
+/* ── 15. REMOVING ANIMATION ── */
+.task-item.removing {
+  animation: slideOut 0.28s ease forwards;
+}
+
+/* ── 16. KEYFRAMES ── */
+@keyframes pageLoad {
+  from { opacity: 0; transform: translateY(16px) rotate(-0.3deg); }
+  to   { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideOut {
+  from { opacity: 1; transform: translateX(0) scaleY(1); max-height: 80px; }
+  to   { opacity: 0; transform: translateX(12px) scaleY(0.7); max-height: 0; padding: 0; }
+}
+
+/* ── 17. RESPONSIVE ── */
+@media (max-width: 400px) {
+  .nb-header { padding: 1.2rem 1rem 0.5rem 1.2rem; }
+  .nb-form, .nb-filters, .nb-stats { padding-left: 1.2rem; }
+  .task-item { padding-left: 1.2rem; }
+}
+
+/* ── 18. FOCUS ── */
+:focus-visible {
+  outline: 2px solid var(--blue-pen);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+  </style>
+  <!-- Lora (serif body) + Caveat (handwritten display) -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ░░ PAPER CARD ░░ -->
+  <main class="notebook">
+
+    <!-- Header -->
+    <header class="nb-header">
+      <div class="nb-logo">
+        <span class="nb-icon">✎</span>
+        <h1 class="nb-title">Noted.</h1>
+      </div>
+      <p class="nb-date" id="todayDate"></p>
+    </header>
+
+    <!-- Stats bar -->
+    <div class="nb-stats">
+      <span id="statTotal">0 tasks</span>
+      <span class="stat-sep">·</span>
+      <span id="statDone">0 done</span>
+      <span class="stat-sep">·</span>
+      <span id="statLeft">0 left</span>
+    </div>
+
+    <!-- Add task form -->
+    <form class="nb-form" id="taskForm" autocomplete="off">
+      <input
+        type="text"
+        id="taskInput"
+        class="nb-input"
+        placeholder="Write something to do…"
+        maxlength="120"
+        aria-label="New task"
+      />
+      <button type="submit" class="nb-add-btn" aria-label="Add task">
+        <span>+</span>
+      </button>
+    </form>
+
+    <!-- Filter tabs -->
+    <div class="nb-filters" role="tablist" aria-label="Filter tasks">
+      <button class="filter-btn active" data-filter="all"   role="tab">All</button>
+      <button class="filter-btn"        data-filter="active" role="tab">Active</button>
+      <button class="filter-btn"        data-filter="done"  role="tab">Done</button>
+    </div>
+
+    <!-- Ruled task list -->
+    <ul class="nb-list" id="taskList" aria-live="polite" aria-label="Task list">
+      <!-- Tasks injected by JS -->
+    </ul>
+
+    <!-- Empty state -->
+    <div class="nb-empty" id="emptyState" hidden>
+      <span class="empty-icon">☁</span>
+      <p>Nothing here yet.<br/>Add your first task above.</p>
+    </div>
+
+    <!-- Footer actions -->
+    <footer class="nb-footer">
+      <button class="clear-btn" id="clearDone">Clear completed</button>
+    </footer>
+
+  </main>
+
+  <script>
+/**
+ * NOTED. — script.js
+ * Todo List App
+ * Features: add, complete, delete tasks; filter; clear completed.
+ * Persistence: localStorage.
+ */
+
+/* ─────────────────────────────────────────
+   1. STATE & CONSTANTS
+───────────────────────────────────────── */
+
+const STORAGE_KEY = 'noted-tasks';
+
+/**
+ * In-memory task array. Each task:
+ * { id: string, text: string, done: boolean }
+ */
+let tasks = [];
+
+/** Currently active filter: 'all' | 'active' | 'done' */
+let currentFilter = 'all';
+
+/* ─────────────────────────────────────────
+   2. DOM REFERENCES
+───────────────────────────────────────── */
+
+const taskForm    = document.getElementById('taskForm');
+const taskInput   = document.getElementById('taskInput');
+const taskList    = document.getElementById('taskList');
+const emptyState  = document.getElementById('emptyState');
+const clearDoneBtn = document.getElementById('clearDone');
+const todayDate   = document.getElementById('todayDate');
+const statTotal   = document.getElementById('statTotal');
+const statDone    = document.getElementById('statDone');
+const statLeft    = document.getElementById('statLeft');
+const filterBtns  = document.querySelectorAll('.filter-btn');
+
+/* ─────────────────────────────────────────
+   3. PERSISTENCE — localStorage helpers
+───────────────────────────────────────── */
+
+/** Load tasks array from localStorage (returns [] if nothing saved). */
+function loadTasks() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+/** Save current tasks array to localStorage. */
+function saveTasks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+/* ─────────────────────────────────────────
+   4. RENDER
+───────────────────────────────────────── */
+
+/**
+ * Re-render the full task list based on
+ * the current tasks array and active filter.
+ */
+function render() {
+  // Determine which tasks to show
+  const visible = tasks.filter(t => {
+    if (currentFilter === 'active') return !t.done;
+    if (currentFilter === 'done')   return  t.done;
+    return true;
+  });
+
+  // Update stats
+  const doneCount  = tasks.filter(t => t.done).length;
+  const totalCount = tasks.length;
+  const leftCount  = totalCount - doneCount;
+
+  statTotal.textContent = `${totalCount} task${totalCount !== 1 ? 's' : ''}`;
+  statDone.textContent  = `${doneCount} done`;
+  statLeft.textContent  = `${leftCount} left`;
+
+  // Empty state visibility
+  emptyState.hidden = visible.length > 0;
+
+  // Clear and repopulate list
+  taskList.innerHTML = '';
+  visible.forEach(task => {
+    taskList.appendChild(createTaskElement(task));
+  });
+}
+
+/**
+ * Build and return a <li> element for a given task object.
+ * @param {{ id: string, text: string, done: boolean }} task
+ * @returns {HTMLLIElement}
+ */
+function createTaskElement(task) {
+  const li = document.createElement('li');
+  li.className = `task-item${task.done ? ' done' : ''}`;
+  li.dataset.id = task.id;
+
+  // ── Checkbox ──
+  const checkbox = document.createElement('input');
+  checkbox.type      = 'checkbox';
+  checkbox.className = 'task-checkbox';
+  checkbox.checked   = task.done;
+  checkbox.setAttribute('aria-label', `Mark "${task.text}" as ${task.done ? 'incomplete' : 'complete'}`);
+  checkbox.addEventListener('change', () => toggleTask(task.id));
+
+  // ── Label ──
+  const label = document.createElement('span');
+  label.className   = 'task-label';
+  label.textContent = task.text;
+  // Clicking the text also toggles
+  label.addEventListener('click', () => toggleTask(task.id));
+
+  // ── Delete button ──
+  const del = document.createElement('button');
+  del.className = 'task-delete';
+  del.innerHTML = '✕';
+  del.setAttribute('aria-label', `Delete "${task.text}"`);
+  del.addEventListener('click', () => deleteTask(task.id, li));
+
+  li.append(checkbox, label, del);
+  return li;
+}
+
+/* ─────────────────────────────────────────
+   5. TASK OPERATIONS
+───────────────────────────────────────── */
+
+/**
+ * Add a new task with the given text.
+ * @param {string} text
+ */
+function addTask(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+
+  const task = {
+    id:   Date.now().toString(36) + Math.random().toString(36).slice(2),
+    text: trimmed,
+    done: false
+  };
+
+  tasks.push(task);
+  saveTasks();
+  render();
+}
+
+/**
+ * Toggle the done state of a task by id.
+ * @param {string} id
+ */
+function toggleTask(id) {
+  const task = tasks.find(t => t.id === id);
+  if (!task) return;
+
+  task.done = !task.done;
+  saveTasks();
+  render();
+}
+
+/**
+ * Delete a task by id, with a brief exit animation.
+ * @param {string} id
+ * @param {HTMLLIElement} el — the list item element (for animation)
+ */
+function deleteTask(id, el) {
+  // Add exit animation class, then remove from state after it finishes
+  el.classList.add('removing');
+  el.addEventListener('animationend', () => {
+    tasks = tasks.filter(t => t.id !== id);
+    saveTasks();
+    render();
+  }, { once: true });
+}
+
+/**
+ * Remove all completed tasks at once.
+ */
+function clearCompleted() {
+  // Animate all done items out before removing them
+  const doneItems = taskList.querySelectorAll('.task-item.done');
+
+  if (doneItems.length === 0) return;
+
+  let settled = 0;
+  doneItems.forEach(li => {
+    li.classList.add('removing');
+    li.addEventListener('animationend', () => {
+      settled++;
+      if (settled === doneItems.length) {
+        tasks = tasks.filter(t => !t.done);
+        saveTasks();
+        render();
+      }
+    }, { once: true });
+  });
+}
+
+/* ─────────────────────────────────────────
+   6. FILTER
+───────────────────────────────────────── */
+
+/**
+ * Switch the active filter and re-render.
+ * @param {'all'|'active'|'done'} filter
+ */
+function setFilter(filter) {
+  currentFilter = filter;
+
+  // Update active tab styling
+  filterBtns.forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === filter);
+    btn.setAttribute('aria-selected', btn.dataset.filter === filter);
+  });
+
+  render();
+}
+
+/* ─────────────────────────────────────────
+   7. DATE DISPLAY
+───────────────────────────────────────── */
+
+/** Show today's date in the header (e.g. "Saturday, March 14") */
+function showDate() {
+  const now = new Date();
+  const opts = { weekday: 'long', month: 'long', day: 'numeric' };
+  todayDate.textContent = now.toLocaleDateString('en-US', opts);
+}
+
+/* ─────────────────────────────────────────
+   8. EVENT LISTENERS
+───────────────────────────────────────── */
+
+// Form submit — add task
+taskForm.addEventListener('submit', e => {
+  e.preventDefault();
+  addTask(taskInput.value);
+  taskInput.value = '';
+  taskInput.focus();
+});
+
+// Filter buttons
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+});
+
+// Clear completed
+clearDoneBtn.addEventListener('click', clearCompleted);
+
+/* ─────────────────────────────────────────
+   9. INIT
+───────────────────────────────────────── */
+
+tasks = loadTasks();
+showDate();
+render();
+
+  </script>
+</body>
+</html>
